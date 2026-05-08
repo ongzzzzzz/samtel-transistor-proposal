@@ -1,0 +1,87 @@
+\begin{tikzpicture}[
+    silicon/.style={fill=pink!70, draw=black, thick},
+    metal/.style={fill=cyan!20!gray, draw=none},
+    spacer/.style={fill=red!60!black, draw=black, thick},
+    oxide/.style={fill=red!60!black, draw=none},
+    marker/.style={fill=black, minimum size=4pt, inner sep=0pt},
+    scale=0.7
+]
+
+
+% ---------------------------------------------------------
+% 1. Silicon Regions (Bottom layer, y = -3.5 to 0)
+% ---------------------------------------------------------
+\draw[silicon] (-7, -3.5) rectangle (-3.5, 0) 
+    node[pos=.5, align=center, font=\small] {$N_D$};
+    
+\draw[silicon] (-3.5, -3.5) rectangle (0, 0) 
+    node[pos=.5, align=center, font=\small] {$N_D$};
+    
+\draw[silicon] (0, -3.5) rectangle (3.5, 0) 
+    node[pos=.5, align=center, font=\small] {Channel $N_C$};
+    
+\draw[silicon] (3.5, -3.5) rectangle (7, 0) 
+    node[pos=.5, align=center, font=\small] {$N_D$};
+    
+\draw[silicon] (7, -3.5) rectangle (10.5, 0) 
+    node[pos=.5, align=center, font=\small] {$N_D$};
+
+\draw[silicon] (-7, -3.5) rectangle (10.5, -5) node[pos=.5, align=center, font=\small] {Body $N_B$};
+
+% ---------------------------------------------------------
+% 2. Oxides and Spacers (y = 0 to 5)
+% ---------------------------------------------------------
+% Gate Oxide (5nm tall)
+\fill[oxide] (0, 0) rectangle (3.5, 0.5);
+
+% Spacer L and R (50nm tall)
+\draw[spacer] (-3.5, 0) rectangle (0, 5) node[pos=.5, text=white, font=\small] {Oxide Spacer};
+\draw[spacer] (3.5, 0) rectangle (7, 5) node[pos=.5, text=white, font=\small] {Oxide Spacer};
+
+% ---------------------------------------------------------
+% 3. Electrodes (Metals)
+% ---------------------------------------------------------
+% Source Electrode with magenta border
+\fill[metal] (-7, 0) rectangle (-3.5, 5);
+\draw[magenta, ultra thick] (-7, 0) rectangle (-3.5, 5) node[pos=.5, text=black, font=\small] {Source}; 
+
+% Gate Electrode with red border (sits on top of the 5nm gate oxide)
+\fill[metal] (0, 0.5) rectangle (3.5, 5);
+\draw[red, ultra thick] (0, 0.5) rectangle (3.5, 5); 
+
+% Drain Electrode with light blue border
+\fill[metal] (7, 0) rectangle (10.5, 5);
+\draw[cyan, ultra thick] (7, 0) rectangle (10.5, 5) node[pos=.5, text=black, font=\small] {Drain}; 
+
+% ---------------------------------------------------------
+% 4. Nodes / Grid Markers (black squares)
+% ---------------------------------------------------------
+\foreach \x in {-7, -3.5, 0, 3.5, 7, 10.5} {
+    \foreach \y in {-3.5, 0, 5} {
+        \node[marker] at (\x, \y) {};
+    }
+}
+% Extra markers around the gate oxide boundary
+\node[marker] at (0, 0.5) {};
+\node[marker] at (3.5, 0.5) {};
+
+% ---------------------------------------------------------
+% 5. Dimension Arrows & Labels
+% ---------------------------------------------------------
+% Bottom 35nm widths (inside the silicon blocks)
+\foreach \x in {-5.25, -1.75, 1.75, 5.25, 8.75} {
+    \draw[{Latex[length=2mm]}-{Latex[length=2mm]}, thick] (\x-1.5, -3) -- (\x+1.5, -3);
+    \node[font=\large] at (\x, -2.6) {35nm};
+}
+
+% Right side vertical heights (50nm and 35nm)
+\draw[{Latex[length=2mm]}-{Latex[length=2mm]}, thick] (11, 0) -- (11, 5) node[midway, right, font=\small] {50nm};
+\draw[{Latex[length=2mm]}-{Latex[length=2mm]}, thick] (11, -3.5) -- (11, 0) node[midway, right, font=\small] {35nm};
+
+% Inside gate vertical height (45nm)
+\draw[{Latex[length=2mm]}-{Latex[length=2mm]}, thick] (1.25, 0.5) -- (1.25, 5) node[midway, right, font=\small] {46nm};
+
+
+
+
+\end{tikzpicture}

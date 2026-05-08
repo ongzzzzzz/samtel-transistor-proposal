@@ -1,0 +1,128 @@
+%%%%%%%%%% packages & settings %%%%%%%%%%
+\usepackage{a4wide}
+\usepackage{float}
+\usepackage[small,bf]{caption}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{enumitem}
+
+\usepackage[makeroom]{cancel}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{booktabs}
+\usepackage{hologo}
+
+\usepackage[margin=2cm, tmargin=2.5cm]{geometry}
+\usepackage{graphicx,bm}
+
+\usepackage{amsmath, wasysym, amsthm, amssymb}
+\usepackage{mathtools}
+\numberwithin{equation}{section}
+\usepackage{physics}
+
+\usepackage[siunitx]{circuitikz}
+\usepackage{tikz}
+
+\usepackage[utf8]{inputenc}
+\usepackage{fancyhdr}
+    \pagestyle{fancy}
+    \fancyhf{}
+    
+\usepackage{biblatex} 
+
+\allowdisplaybreaks
+
+
+
+%%%%%%%%%% boxes %%%%%%%%%%
+
+\usepackage[most]{tcolorbox} 
+% https://texdoc.org/serve/tcolorbox.pdf/0
+
+\newtcolorbox[auto counter,number within=section]{idea}[1][]{
+  colback=red!5!white,
+  colframe=pink!60!red,
+  enhanced,
+  breakable,
+  fonttitle=\bfseries,
+  title={Idea \thetcbcounter},
+  before skip=15pt plus 2pt,
+  after skip=15pt plus 2pt
+  #1
+}
+
+\newtcolorbox{remark}{
+  colback=purple!10!white,
+  colframe=purple!90!black,
+  enhanced,
+  breakable,
+  fonttitle=\bfseries,
+  title={Remark},
+  before skip=15pt plus 2pt,
+  after skip=15pt plus 2pt
+}
+
+\newtcolorbox[auto counter]{definition}[1][]{
+    colback=green!10,
+    colframe=green!50!black,
+    enhanced,
+    breakable,
+    fonttitle=\bfseries,
+    title={Definition \thetcbcounter},
+    before skip=15pt plus 2pt,
+    after skip=15pt plus 2pt
+    #1
+}
+
+\newtcolorbox[auto counter,number within=section]{example}[1][]{
+    colback=blue!10,
+    colframe=blue,
+    enhanced,
+    breakable,
+    fonttitle=\bfseries,
+    title={Example \thetcbcounter},
+    before skip=15pt plus 2pt,
+    after skip=15pt plus 2pt
+    #1
+}
+
+
+
+%%%%%%%%%% shorthands %%%%%%%%%%
+
+\DeclareMathOperator{\ci}{\text{i}}
+\DeclareMathOperator{\eu}{\text{e}}
+\DeclareMathOperator{\diff}{\text{d}\hspace{-0.16em}}
+\DeclareMathOperator{\Var}{\text{Var}}
+
+\newcommand*\colvec[1]{\begin{pmatrix}#1\end{pmatrix}}
+\newcommand*\av[1]{\langle#1\rangle}
+\newcommand{\Note}{\textbf{Note: }}
+\newcommand{\Hint}{\textbf{Hint: }}
+\newcommand{\Sol}{\textbf{Solution: }}
+
+
+
+%%%%%%%%%% document-specific %%%%%%%%%%
+
+\setlength{\headsep}{0.3in}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{15pt}
+\setlength{\captionmargin}{\parindent}
+
+\title{\textbf{6.2500 Design Project}}
+\author{ongzz}
+\date{}
+\renewcommand*\contentsname{Table of Contents}
+
+\pagestyle{fancy}
+\fancyhead{} 
+\fancyhead[L]{\textbf{6.2500 Design Project}}
+\fancyhead[R]{\textbf{ongzz@mit.edu}}
+
+\addbibresource{main.bib}
+
+\pagenumbering{gobble}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

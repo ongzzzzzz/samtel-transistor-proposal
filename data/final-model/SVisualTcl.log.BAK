@@ -1,0 +1,9 @@
+load_file /afs/athena.mit.edu/user/o/n/ongzz/6250-sp26/SAMTEL/final-model/MOD_Si_MOSFET_def.plt
+create_plot -1d
+select_plots {Plot_1}
+#-> Plot_1
+#-> Plot_1
+#-> MOD_Si_MOSFET_def
+export_variables {"Body_contact Charge" "Body_contact DisplacementCurrent" "Body_contact InnerVoltage" "Body_contact OuterVoltage" "Body_contact QuasiFermiPotential" "Body_contact TotalCurrent" "Body_contact eCurrent" "Body_contact hCurrent" "Drain_contact Charge" "Drain_contact DisplacementCurrent" "Drain_contact InnerVoltage" "Drain_contact OuterVoltage" "Drain_contact QuasiFermiPotential" "Drain_contact TotalCurrent" "Drain_contact eCurrent" "Drain_contact hCurrent" "Gate_contact Charge" "Gate_contact DisplacementCurrent" "Gate_contact InnerVoltage" "Gate_contact OuterVoltage" "Gate_contact QuasiFermiPotential" "Gate_contact TotalCurrent" "Gate_contact eCurrent" "Gate_contact hCurrent" "Source_contact Charge" "Source_contact DisplacementCurrent" "Source_contact InnerVoltage" "Source_contact OuterVoltage" "Source_contact QuasiFermiPotential" "Source_contact TotalCurrent" "Source_contact eCurrent" "Source_contact hCurrent" time} -dataset MOD_Si_MOSFET_def -filename "/afs/athena.mit.edu/user/o/n/ongzz/6250-sp26/SAMTEL/final-model/v8-all-data.csv"
+#-> /afs/athena.mit.edu/user/o/n/ongzz/6250-sp26/SAMTEL/final-model/v8-all-data.csv
+exit

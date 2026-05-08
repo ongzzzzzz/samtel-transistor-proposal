@@ -1,0 +1,199 @@
+\documentclass[A4, 12pt]{extarticle} 
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\input{ongzz-template}
+
+\title{\vspace{-3em}6.2500 Design Project\vspace{-0.5em}}
+\author{Zhi Zheng Ong (ongzz@mit.edu)}
+
+\begin{document}
+
+\maketitle
+\vspace{-3em}
+
+\section{Summary}
+
+\begin{figure}[h!]
+    \centering
+    \input{final-transistor.tex}
+\end{figure}
+
+where $N_B=N_D=10^{20}$ cm$^{-3}$ for the body, source and drain silicon and $N_C=4.2\times10^{18}$ cm$^{-3}$. The driving voltage is $V_{DD}=2.0$ V, and as shown above oxide thickness is $t_{ox}=4$ nm. 
+
+\subsection{Finalized Changes}
+
+Altogether, the final design had the following modifications:
+\begin{itemize}
+    \item Increasing source, drain, body doping to $N_D=5\times10^{19}\rightarrow10^{20}$ cm$^{-3}$
+    \item Decreasing $t_{ox} = 5\rightarrow4$ nm
+    \item Increasing $V_{DD}=1.8\rightarrow2.0$ V
+    \item Incrasing channel doping $N_C=3\times10^{18}\rightarrow4.2\times10^{18}$ cm$^{-3}$
+\end{itemize}
+
+\subsection{ARM Core Performance}
+This design yields $I_{ON}=778~\mu$A/$\mu$m and $I_{OFF}=24.1$ nA/$\mu$m. This has an ARM core performance of EDP $= 47.263$ pJ$\cdot$ns, $f_{clk}=0.250$ GHz, and finally a total energy of $E = 11.805$ pJ.
+
+\pagebreak
+
+\section{Introduction}
+
+This report details the optimization of a 32-nanometer technology node transistor to develop a highly energy-efficient ARM microprocessor tailored for the emerging Internet-of-Things (IoT) market. To achieve this, the standard initial transistor was systematically modified and simulated using Sentaurus to extract the performance metrics ($V_{DD}$, $I_{ON}$, $I_{OFF}$, and $C_{GATE}$), which were subsequently evaluated using a Python ARM core simulator. 
+\\
+\\
+The ultimate objective of these structural and doping modifications is to minimize the microprocessor's energy consumption while adhering to the performance constraints of (1) maintaining a minimum clock speed of 250 MHz and (2) a maximum energy-delay product (EDP) of 75 pJns.  
+
+\section{The Baseline Model}
+
+The baseline transistor model provided by SAMTEL yielded the following properties:
+
+\begin{itemize}
+    \item $C_{GATE}=C_{GC} + C_{GS}=(3.94\varepsilon_0)\left(\frac{35\text{ nm}}{5\text{ nm}}+\frac{45\text{ nm}}{35\text{ nm}}\right)= 289$ pF/$\mu$m
+    \item $V_{DD}=1.8$ V, $I_{ON}= 588~\mu$A/$\mu$m, $I_{OFF}=407$ nA/$\mu$m.
+    \item Leakage Energy = $24.656$ pJ, Dynamic Energy = $7.479$ pJ, Clock Frequency = $0.240$ GHz, which gives EDP = $133.843$ pJ$\cdot$ns. 
+\end{itemize}
+
+The values for $I_{ON},I_{OFF}$ were extracted from the following plot:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/baseline-iv-curve.png}
+    \caption{I-V characteristic for the baseline transistor model, where the total drain current $I_D$ is plotted against the gate voltage $V_{GS}$. $I_{OFF}$ and $I_{ON}$ were extracted as shown in the plot.}
+    \label{fig:baseline-iv-curve}
+\end{figure}
+
+Other initial values were $N_D = N_B= 5\times10^{19}$ cm$^{-3}$ for the source, drain and the body silicon, and $N_C=3\times 10^{18}$ cm$^{-3}$. 
+
+
+\pagebreak
+
+\section{Proposed Modifications}
+
+Currently, the EDP of the baseline model is too high - we want to reduce it from 134 pJns to 75 pJns. To this end, we consider the following theoretical justifications for achieving this goal.
+\\
+\\
+The design leverages three primary ``knobs'': geometry scaling, supply voltage ($V_{DD}$) adjustment, and doping concentration tuning. 
+\\
+\\
+Consider the drive current $I_{ON}$. Increasing $I_{ON}$ also increases clock frequency ($f_{clk}$), as higher drive current charges gate capacitances faster. And since
+\begin{align*}
+I_{ON}&=W\cdot K_{ON}\cdot (V_{DD}-V_T)^2 \\
+    &=\frac{1}{2}\mu_NC_{ox}\frac{W}{L}(V_{GS}-V_T)^2 \\
+    & \propto C_{ox} (V_{GS} - V_T)^2,
+\end{align*}
+if we want to maximize $I_{ON}$, we would have to increase $C_{ox}$ and $V_{GS}$.
+\\
+\\
+For the leakage current $I_{OFF}$, we know that it can be modeled by:
+\begin{align*}    
+    I_{OFF} &= W\cdot K_{OFF}\cdot \exp\left(\frac{-V_T}{\eta kT/q}\right)\\ 
+    &= Q_{N_0}\frac{W}{L}\frac{kT}{q}\exp\left(\frac{V_{GS}-V_T}{\eta kT/q}\right)
+\end{align*}
+
+Because leakage is exponentially dependent on the threshold voltage $V_T$, increasing channel doping $N_C$ to raise $V_T$ can minimize leakage energy, therefore lowering EDP.
+\\
+\\
+Additionally, we also have $E_{total} = E_{dyn}+E_{leak}=C_{GATE}V_{DD}^2 + I_{OFF}V_{DD}\Delta t$. Reducing $V_{DD}$ provides quadratic savings in dynamic energy, though it carries a linear penalty to $I_{ON}$ and speed, and there is a tradeoff in varying $V_{DD}$.
+\\
+\\
+The proposed strategy follows an iterative approach: first, maximize $I_{ON}$ to create ``headroom'' for speed, then scale $V_{DD}$ and $V_T$ to minimize energy until the 250 MHz constraint is reached. 
+
+\pagebreak
+
+\section{Experimental Pipeline}
+
+This section outlines the steps taken to tune specific parameters in the transistor.
+
+\begin{enumerate}
+    \item First, the \verb|SAMTEL_MOD_mosfet.scm| file is modified to reflect changes in geometry and doping levels, and then fed into \verb|sde -noopenGL &| to generate the relevant mesh files for use down the pipeline.
+
+    \item Then, the \verb|SAMTEL_MOD_def.cmd| file is edited to vary simulation parameters (in particular $V_{DD}$). This generates the parameters that will be used by \verb|sdevice| in the next stage.
+
+    \item Combining the two steps in the pipeline above, \verb|sdevice SAMTEL_MOD_def.cmd| is run to simulate the transistor model under a range of voltages $V_{GS}$. This creates \verb|MOD_Si_MOSFET_def.plt| which contains all the relevant simulation results.
+
+    \item The simulation results are then visualized using \verb|/var/local/bin/svisual MOD_Si_MOSFET_def.plt|, which brings up an interface to interact with the results. Due to the software being older than I am, the data is then exported into a \verb|.csv| file, which is then analyzed in a Colab notebook. A script then plots and extracts $I_{OFF}$ and $I_{ON}$ from the resulting data.
+
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[width=0.7\linewidth]{figures/v9-iv-curve.png}
+        \caption{I-V characteristic for the final transistor model, from which $I_{OFF}$ and $I_{ON}$ were extracted.}
+    \end{figure}
+
+    \item Finally, the performance is evaluated using the provided \verb|armcore.ipynb| file. 
+
+    
+\end{enumerate}
+
+% sde -noopenGL &
+% sdevice <.cmd>
+% svisual
+% pasted into colab
+% armcore validation
+
+
+\pagebreak
+
+\section{Results}
+
+{ \renewcommand{\arraystretch}{1.5}
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{|c||c|c||c|c|}
+        \hline
+        Description & $I_{OFF}$ (nA/$\mu$m) & $I_{ON}$ ($\mu$A/$\mu$m) & EDP (pJ$\cdot$ns) & $f_{clk}$ (GHz) \\
+        \hline
+        (v0) Baseline & 409 & 588 & 140 & 0.235 \\
+        (v1) $N_D\rightarrow 10^{20}$ cm$^{-3}$ & 1100 & 631 & 285 & 0.252 \\
+        (v2) $t_{ox}\rightarrow 4$ nm & 1170 & 814 & 235 & 0.289 \\
+        (v3) $N_D\rightarrow 7.5\times10^{18}$ cm$^{-3}$ & 868 & 797 & 151 & 0.308 \\
+        (v4) $V_{DD}\rightarrow 1.6$ V & 394 & 645 & 102 & 0.259 \\ 
+        (v5) $N_C\rightarrow 4\times10^{18}$ cm$^{-3}$ & 6.94 & 501 & 34.6 & 0.202 \\ 
+        (v6) $N_D\rightarrow 10^{20}$ cm$^{-3}$ & 9.87 & 514 & 34.6 & 0.207 \\ 
+        (v7) $V_{DD}\rightarrow 2.0$ V & 58.9 & 812 & 53.5 & 0.260 \\
+        (v8) $N_C\rightarrow 4.2\times10^{18}$ cm$^{-3}$ & 26.9 & 782 & 47.7 & 0.251 \\
+        (v9) $N_B\rightarrow 10^{20}$ cm$^{-3}$ & 24.1 & 778 & 47.3 & 0.250 \\
+        \hline
+    \end{tabular}
+    \caption{The sequence of modifications that were taken in undertaking this design project. Versioning is labeled on the left in brackets with version numbers, as referenced in the text.}
+    \label{tab:modification-sequence}
+\end{table}
+}
+
+The optimization process was done through ten iterations (v0–v9), as summarized in Table \ref{tab:modification-sequence}.  
+
+\begin{itemize}
+    \item Baseline (v0): The starting model used $V_{DD}=1.8$ V and $N_C=3\times10^{18}$ cm$^{-3}$, yielding an EDP of 140 pJns and $f_{clk}=0.235$ GHz, which did not meet the required constraints.
+
+    \item Boosting Performance (v1–v3): Increasing $N_D$ to $10^{20}$ cm$^{-3}$ (v1) and thinning the gate oxide to 4nm (v2) successfully boosted $I_{ON}$ to $814~\mu$A/$\mu$m. While this increased $f_{clk}$ to 0.289 GHz, the EDP rose to 235 pJns due to significantly higher leakage current ($1170$ nA/$\mu$m). In light of this, $N_D$ was decreased slightly to $7.5\times10^{18}$ cm$^{-3}$ to bring the EDP down.
+
+    \item Voltage and Leakage Optimization (v4–v5): Scaling $V_{DD}$ down to 1.6 V (v4) reduced the EDP to 102 pJns. In (v5), the channel doping ($N_C$) was increased to $4\times10^{18}$ cm$^{-3}$. This raised $V_T$, which exponentially slashed $I_{OFF}$ from $645$ nA/$\mu$m to a mere $6.94$ nA/$\mu$m. This massive reduction in static power brought the EDP down to 34.6 pJns, though the clock speed dropped to 0.202 GHz, falling below the required limit.  
+
+    \item Meeting Constraints (v6–v9): To recover the necessary speed, inspiration was taken from previous steps. $f_{clk}$ increased when $N_D$ was increased in step (v1), but here in (v6) it seemed to have a negligible effect in increasing $f_{clk}$. Then in (v7), $V_{DD}$ was raised to 2.0 V, increasing $f_{clk}$ back to 0.260 GHz. Final refinements in (v8) and (v9) involved fine-tuning the channel ($N_C = 4.2\times10^{18}$ cm$^{-3}$) and body doping ($N_B = 10^{20}$ cm$^{-3}$). 
+
+    \item Final Design: The final iteration (v9) achieved an $I_{ON}$ of $778~\mu$A/$\mu$m and an $I_{OFF}$ of $24.1$ nA/$\mu$m. This resulted in an EDP of 47.3 pJns and a clock frequency of exactly 0.250 GHz, successfully satisfying all client requirements.  
+\end{itemize}
+
+
+
+\pagebreak
+\section{Discussion}
+
+The results demonstrate the intricate trade-offs inherent in 32nm technology node design. The most critical ``knob'' for energy reduction was $V_{DD}$, due to the quadratic relationship between voltage and dynamic energy. However, $V_{DD}$ cannot be lowered indefinitely without violating the frequency constraint, as $I_{ON}$ (and thus speed) decreases linearly with $(V_{DD} - V_T)$. 
+\\
+\\
+The second key finding was the impact of subthreshold leakage on total energy. In the baseline model, leakage energy (24.656 pJ) far exceeded dynamic energy (7.479 pJ). By increasing the channel doping to $4.2\times10^{18} cm^{-3}$, the subthreshold leakage was controlled through $V_T$ modulation. This shift allowed for a higher $V_{DD}$ (2.0V) to be used to meet the speed requirement while still keeping the total energy consumption low enough to meet the EDP target.
+\\
+\\
+In conclusion, by strategically balancing $V_{DD}$ scaling with $V_T$ adjustment via channel doping, the design was optimized to operate at the client's minimum required speed of 250 MHz while achieving a $65\%$ reduction in EDP compared to the baseline. This final transistor model is well-suited for the low-power IoT applications requested by the client. 
+
+% whether the changes resulted in expected outputs (for instance, did some variables have a 
+% smaller or larger effect than you expected?), 
+
+% any surprising and interesting results you 
+% discovered along the way
+
+
+\printbibliography
+
+\end{document}
+
